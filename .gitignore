@@ -1,0 +1,16 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+build/
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+# site: local wrangler files
+site/.wrangler/
+# sounds generated with ElevenLabs: the loose files may not be redistributed (docs/development/app.md)
+app/Resources/Sounds/nature-*.caf
+app/Resources/Sounds/office-*.caf

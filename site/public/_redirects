@@ -1,0 +1,4 @@
+# O botão "Baixar" sempre leva à versão mais nova; release.sh mantém esta cópia em dia.
+/baixar https://dl.shizumi.app/Shizumi.dmg 302
+/download https://dl.shizumi.app/Shizumi.dmg 302
+/appcast.xml https://dl.shizumi.app/appcast.xml 302

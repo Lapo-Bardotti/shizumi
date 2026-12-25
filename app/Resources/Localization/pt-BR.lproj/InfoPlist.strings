@@ -1,0 +1,2 @@
+/* Mostrado pelo macOS quando o app pede para ler os calendários. */
+"NSCalendarsFullAccessUsageDescription" = "O Shizumi lê só os horários ocupados dos seus calendários para não planejar trabalho por cima deles. Títulos, notas e convidados não são lidos. Ele só escreve um evento quando você confirma a prévia dele no Cronograma.";

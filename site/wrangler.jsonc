@@ -1,0 +1,14 @@
+// shizumi.app: static files only. Publish: cd site && npx wrangler@4 deploy
+{
+  "name": "shizumi-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "shizumi.app", "custom_domain": true },
+    { "pattern": "www.shizumi.app", "custom_domain": true }
+  ]
+}

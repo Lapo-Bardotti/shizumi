@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt-BR</string>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>Shizumi</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.shizumi.mac</string>
+	<key>CFBundleName</key>
+	<string>Shizumi</string>
+	<key>CFBundleDisplayName</key>
+	<string>Shizumi</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Shizumi</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>O Shizumi lê só os horários ocupados dos seus calendários para não planejar trabalho por cima deles. Títulos, notas e convidados não são lidos. Ele só escreve um evento quando você confirma a prévia dele no Cronograma.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<!-- Sparkle. SUPublicEDKey is added by scripts/release/release.sh; without it the updater stays off (dev builds). -->
+	<key>SUFeedURL</key>
+	<string>https://dl.shizumi.app/appcast.xml</string>
+	<key>SUEnableInstallerLauncherService</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+</dict>
+</plist>

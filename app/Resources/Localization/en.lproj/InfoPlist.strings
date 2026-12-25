@@ -1,0 +1,2 @@
+/* Shown by macOS when the app first asks to read calendars. */
+"NSCalendarsFullAccessUsageDescription" = "Shizumi reads only the busy times in your calendars so it doesn't plan work on top of them. Titles, notes and attendees aren't read. It only writes an event after you confirm its preview in the Schedule.";

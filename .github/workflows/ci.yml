@@ -1,0 +1,94 @@
+# Checks of the repository, the Mac package and the portal, on every push and pull request.
+# Nothing here deploys, publishes or reads a secret.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repository rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: No product documents, plans, personal data or session lines
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check-repository.py --commits "${BASE:+$BASE..}${{ github.event.pull_request.head.sha || github.sha }}"
+
+  mac:
+    name: Mac package
+    # The package targets macOS 26 and Swift 6.2 or later.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - name: Build
+        run: make build
+      - name: Lint
+        run: make lint
+      # The load tests measure time against this project's Mac; the runner is 2 to 7 times slower.
+      - name: Tests
+        run: make test ARGS="--skip LoadTests"
+
+  portal:
+    name: Portal
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: portal
+    services:
+      # Disposable database for the tests; it is emptied before each one.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: portal
+          POSTGRES_PASSWORD: portal
+          POSTGRES_DB: portal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portal -d portal"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://portal:portal@127.0.0.1:5432/portal
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Migrations match the schema
+        run: npx drizzle-kit generate && git diff --exit-code -- drizzle && test -z "$(git status --porcelain -- drizzle)"
+      - name: Unit, isolation, publication, lifecycle, API, GitHub and security tests
+        run: npm test
+      - name: Headless browser checks
+        run: |
+          npx playwright-core install --with-deps chromium-headless-shell
+          npm run test:e2e
+      - name: Production build
+        run: npm run build

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit with files or texts that must not be public (docs/guidelines/repository.md).
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check-repository.py" --staged

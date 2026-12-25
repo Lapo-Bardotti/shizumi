@@ -1,0 +1,26 @@
+## Links
+%PDF-1.4\nexemplo\n%%EOF\n
+- {1} ({2}{3})
+- {1}: {2}{3}
+Ana
+Ana Lima
+Atelier Prisma
+Data;Descrição;Valor
+English
+LM Studio
+Marta Souza
+Ollama
+P×I {1}
+Rafael Costa
+Shizumi
+Sidebar
+application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8
+bootstrap failed: {1}
+invalid day {1}
+plano
+{1}-{2}-{3} {4}{5}
+{1};Linha sem valor;
+{1};Pix Clínica Aurora;{2}
+{1};Transferência para reserva;-500,00
+{1}{2} {3}
+×

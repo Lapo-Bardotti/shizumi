@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please search the existing issues first, and remove names, clients and amounts from what you attach.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where
+      options: [Mac app, Client portal, Site, Documentation]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Shizumi or commit
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: macOS version, or browser

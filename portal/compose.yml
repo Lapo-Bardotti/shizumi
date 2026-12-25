@@ -1,0 +1,62 @@
+# Production compose: the app and its database, on an isolated network (docs/portal/deploy.md).
+# HTTPS and the domain belong to the server's reverse proxy, which reaches `app` on port 3000.
+# Every variable below must also be set in the service environment; one set only there never reaches
+# the container.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL}
+      # The password goes apart from the address: base64 may carry "/", which breaks a URL.
+      DATABASE_URL: postgres://portal@db:5432/portal
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      OWNER_API_TOKEN: ${OWNER_API_TOKEN}
+      CRON_SECRET: ${CRON_SECRET}
+      EMAIL_TRANSPORT: resend
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
+      PORTAL_LOCKED: ${PORTAL_LOCKED:-false}
+      ACCESS_LOG_RETENTION_DAYS: ${ACCESS_LOG_RETENTION_DAYS:-90}
+      ADMIN_LOG_RETENTION_DAYS: ${ADMIN_LOG_RETENTION_DAYS:-730}
+      INVITATION_HOURS: ${INVITATION_HOURS:-72}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+      GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID:-}
+      GITHUB_APP_CLIENT_SECRET: ${GITHUB_APP_CLIENT_SECRET:-}
+      ADMIN_CONSOLE: ${ADMIN_CONSOLE:-false}
+      ATTACHMENTS_DIR: /data/attachments
+    # Report attachment copies. Back this volume up with the database: a report lists files by hash.
+    volumes:
+      - portal-files:/data/attachments
+    expose:
+      - "3000"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_DB: portal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # No published port. For administration, publish on 127.0.0.1 only and use an SSH tunnel.
+    volumes:
+      - portal-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  portal-db:
+  portal-files:

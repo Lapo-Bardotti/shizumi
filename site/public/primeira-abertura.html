@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abrir pela primeira vez · Shizumi</title>
+<meta name="description" content="Como abrir o Shizumi na primeira vez no macOS.">
+<meta name="theme-color" content="#F7F6F1">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://shizumi.app/primeira-abertura">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shizumi · um dia mais quieto, no seu Mac">
+<meta property="og:description" content="Tarefas, agenda, projetos e finanças num só lugar, no ritmo de um jardim.">
+<meta property="og:image" content="https://shizumi.app/img/jardim-manha-limpo.jpg">
+<meta property="og:url" content="https://shizumi.app/primeira-abertura">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="pagina">
+<header class="topo">
+  <a class="logo" href="/" aria-label="Shizumi, início"><img src="/img/pedra-64.webp" alt="" width="34" height="34"><b>Shizumi</b><span>静み</span></a>
+  <nav aria-label="Seções"><a href="/#funcoes">Funções</a><a href="/#privacidade">Privacidade</a><a href="/#perguntas">Perguntas</a></nav>
+  <a class="botao" href="/#baixar">Baixar</a>
+</header>
+<main class="texto" id="conteudo">
+<h1>Abrir pela primeira vez</h1>
+<p class="data">Leva menos de um minuto, e só na primeira vez.</p>
+<p>O Shizumi ainda não passa pelo cartório da Apple (a notarização), então o macOS pede que você confirme que quer abrir um app baixado da internet. Depois disso ele abre normalmente, e as atualizações chegam sozinhas, verificadas pela nossa assinatura.</p>
+<h2>Três passos</h2>
+<ol>
+<li>Abra o arquivo <b>Shizumi.dmg</b> e arraste o Shizumi para a pasta <b>Aplicativos</b>. Abra o app uma vez. O macOS avisa que não pôde abrir; clique em <b>OK</b>.</li>
+<li>Abra <b>Ajustes do Sistema › Privacidade e Segurança</b> e role até o fim, na parte de <b>Segurança</b>. Aparece a mensagem de que o Shizumi foi bloqueado; clique em <b>Abrir Mesmo Assim</b>.</li>
+<li>Confirme com a sua senha ou o Touch ID e clique em <b>Abrir</b>. Pronto: das próximas vezes, é só abrir.</li>
+</ol>
+<h2>Prefere o Terminal?</h2>
+<p>Se você já usa o Terminal, este comando faz o mesmo, depois de arrastar o app para Aplicativos:</p>
+<pre><code>xattr -dr com.apple.quarantine /Applications/Shizumi.app</code></pre>
+<p><a href="/#baixar">Voltar para o download</a></p>
+</main>
+<footer>
+  <div class="miolo">
+    <a class="logo" href="/"><img src="/img/pedra-64.webp" alt="" width="28" height="28"><b>Shizumi</b></a>
+    <a href="/notas">Notas de versão</a>
+    <a href="/privacidade">Política de privacidade</a>
+    <span>© 2026 Shizumi</span>
+  </div>
+</footer>
+</body>
+</html>

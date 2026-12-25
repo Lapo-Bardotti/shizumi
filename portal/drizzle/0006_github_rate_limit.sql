@@ -1,0 +1,2 @@
+ALTER TABLE "github_installation" ADD COLUMN "rate_limited_until" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "github_installation" ADD COLUMN "rate_limit_strikes" integer DEFAULT 0 NOT NULL;
