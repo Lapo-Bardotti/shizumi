@@ -43,6 +43,7 @@ request.
 |---|---|
 | `app/` | The Mac app: `Sources`, `Tests`, `Resources` and its `scripts` |
 | `portal/` | The client portal |
+| `updates/` | The update service |
 | `site/` | The static site |
 | `docs/` | Every guide. The root has only `README.md` and `AGENTS.md` |
 | `scripts/` | Checks of the repository itself |

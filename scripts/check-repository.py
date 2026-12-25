@@ -33,6 +33,7 @@ DOCUMENTS = {
     "docs/portal/api.md",
     "docs/portal/deploy.md",
     "portal/README.md",
+    "updates/README.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
 }
 # These name the forbidden things in order to forbid them.

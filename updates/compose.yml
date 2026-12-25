@@ -1,0 +1,30 @@
+# Update service: Sparkle feed, downloads and release notes, read from the repository's GitHub releases.
+# TLS and the public domain belong to the reverse proxy in front of it; point that domain at port 3000.
+# Every variable below must be set in the environment where this file runs (see .env.example).
+
+services:
+  updates:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      GITHUB_REPOSITORY: ${GITHUB_REPOSITORY}
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      PUBLIC_URL: ${PUBLIC_URL}
+      SITE_URL: ${SITE_URL:-}
+      APP_NAME: ${APP_NAME:-Shizumi}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      STATS_TOKEN: ${STATS_TOKEN:-}
+      REFRESH_MINUTES: ${REFRESH_MINUTES:-10}
+      INCLUDE_PRERELEASES: ${INCLUDE_PRERELEASES:-false}
+      FEED_LIMIT: ${FEED_LIMIT:-20}
+    # Feed snapshot, cached disk images and the counters database. Losing it costs only the counters:
+    # everything else comes back from GitHub.
+    volumes:
+      - updates-data:/data
+    expose:
+      - "3000"
+
+volumes:
+  updates-data:

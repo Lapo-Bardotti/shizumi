@@ -1,14 +1,14 @@
 #!/bin/bash
-# Builds a release of Shizumi, signs it, packs the DMG, updates the Sparkle appcast and, with --publish,
-# sends everything to dl.shizumi.app (a bucket). Runs on the Mac; the steps are in docs/development/releasing.md.
+# Builds a release of Shizumi, signs it, packs the DMG, signs the update files for Sparkle and, with --publish,
+# creates the GitHub release that the update service (updates/) turns into the feed at dl.shizumi.app.
+# Runs on the Mac; the steps are in docs/development/releasing.md.
 # Usage: scripts/release/release.sh <version, e.g. 0.1.0> [--publish]
 set -euo pipefail
 VERSION="${1:-}"; PUBLISH="${2:-}"
 [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Usage: scripts/release/release.sh 0.1.0 [--publish]"; exit 64; }
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
 SIGN_IDENTITY="${SIGN_IDENTITY:-Shizumi Release}"
-BUCKET="${BUCKET:-shizumi-downloads}"
-FEED="https://dl.shizumi.app/appcast.xml"
+REPO="${REPO:-Lapo-Bardotti/shizumi}"
 APP="$ROOT/build/Shizumi.app"
 OUT="$ROOT/build/updates"          # every published DMG stays here: generate_appcast makes deltas from them
 NOTES="$ROOT/scripts/release/notes/$VERSION.html"
@@ -61,23 +61,39 @@ if [[ -n ${NOTARY_PROFILE:-} ]]; then
   xcrun stapler staple "$DMG"
 fi
 
-echo "== Appcast"
-cp "$NOTES" "$OUT/Shizumi-$VERSION.html"
-# Keep the entries already published: start from the live appcast.
-curl -fsSL "$FEED" -o "$OUT/appcast.xml" 2>/dev/null || true
-"$SPARKLE_BIN/generate_appcast" --download-url-prefix "https://dl.shizumi.app/" --embed-release-notes \
-  --link "https://shizumi.app" --maximum-deltas 3 -o "$OUT/appcast.xml" "$OUT"
+echo "== Update (Sparkle)"
+BUILD="$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")"
+MIN_SYSTEM="$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$PLIST")"
+# generate_appcast only makes the deltas from the DMGs kept in build/updates; the feed itself comes from the
+# update service, so its appcast goes to a scratch file.
+rm -f "$OUT"/*.delta
+"$SPARKLE_BIN/generate_appcast" --maximum-deltas 3 -o "$STAGE/appcast.xml" "$OUT" >/dev/null
+# Prints: sparkle:edSignature="..." length="..."
+signature() { "$SPARKLE_BIN/sign_update" "$1" | sed -E 's/.*edSignature="([^"]+)".*/\1/'; }
+size() { stat -f %z "$1"; }
+DELTAS=(); DELTA_JSON=""
+for delta in "$OUT"/Shizumi"$BUILD"-*.delta; do
+  [[ -e $delta ]] || continue
+  name="$(basename "$delta")"; from="${name#Shizumi$BUILD-}"; from="${from%.delta}"
+  DELTAS+=("$delta")
+  DELTA_JSON+="${DELTA_JSON:+,}{\"file\":\"$name\",\"from\":\"$from\",\"length\":$(size "$delta"),\"edSignature\":\"$(signature "$delta")\"}"
+done
+MANIFEST="$OUT/sparkle-$VERSION.json"
+printf '{"version":"%s","build":"%s","minimumSystemVersion":"%s","archive":{"file":"%s","length":%s,"edSignature":"%s"},"deltas":[%s]}\n' \
+  "$VERSION" "$BUILD" "$MIN_SYSTEM" "$(basename "$DMG")" "$(size "$DMG")" "$(signature "$DMG")" "$DELTA_JSON" > "$MANIFEST"
+cat "$MANIFEST"
 
 ls -lh "$DMG"
 if [[ $PUBLISH != --publish ]]; then
   echo "Done, not published. Test $DMG and run again with --publish."; exit 0
 fi
 
-echo "== Publishing to dl.shizumi.app (R2: $BUCKET)"
-put() { npx --yes wrangler@4 r2 object put "$BUCKET/$1" --remote --file "$2" --content-type "$3" ${4:+--cache-control "$4"}; }
-put "Shizumi-$VERSION.dmg" "$DMG" application/x-apple-diskimage "public, max-age=31536000, immutable"
-for delta in "$OUT"/*.delta; do [[ -e $delta ]] && put "$(basename "$delta")" "$delta" application/octet-stream "public, max-age=31536000, immutable"; done
-# The site's "Baixar" button points here: always the newest version.
-put "Shizumi.dmg" "$DMG" application/x-apple-diskimage "public, max-age=300"
-put "appcast.xml" "$OUT/appcast.xml" application/xml "public, max-age=300"
-echo "Published: https://dl.shizumi.app/Shizumi-$VERSION.dmg"
+echo "== Publishing release v$VERSION to $REPO"
+command -v gh >/dev/null || { echo "gh is missing (brew install gh; gh auth login)."; exit 1; }
+cp "$MANIFEST" "$STAGE/sparkle.json"
+git fetch -q origin
+[[ -n $(git branch -r --contains HEAD) ]] || { echo "Push the commit of this version (git push) before publishing."; exit 1; }
+gh release create "v$VERSION" --repo "$REPO" --target "$(git rev-parse HEAD)" --title "Shizumi $VERSION" \
+  --notes-file "$NOTES" "$DMG" ${DELTAS[@]+"${DELTAS[@]}"} "$STAGE/sparkle.json"
+echo "Published. The update service shows the version within 10 minutes (at once, with the webhook):"
+echo "  https://dl.shizumi.app/Shizumi-$VERSION.dmg"

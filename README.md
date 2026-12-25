@@ -51,6 +51,7 @@ This builds `app/build/Shizumi.app` and opens it on a separate "dev" data profil
 |---|---|
 | [`app/`](app/) | The Mac app (Swift, SwiftUI, GRDB) |
 | [`portal/`](portal/) | The client portal (Next.js, PostgreSQL) |
+| [`updates/`](updates/) | The update service behind the app (Node.js) |
 | [`site/`](site/) | The shizumi.app site (static files) |
 | [`docs/`](docs/) | Guides for developing, contributing, deploying and releasing |
 

@@ -1,8 +1,8 @@
 # Releasing a version of Shizumi
 
-Everything runs on the Mac, from the root of the repository. The site and the downloads are static files:
-`shizumi.app` (the `site/` folder) and `dl.shizumi.app` (the `shizumi-downloads` bucket, with the Sparkle appcast and
-the DMGs).
+Everything runs on the Mac, from the root of the repository. The `shizumi.app` site is static files (the `site/`
+folder). The disk images live in the GitHub releases, and `dl.shizumi.app` is the [update service](../../updates/), which
+reads the releases and serves the Sparkle appcast, the downloads and the changelog.
 
 ## Once only
 
@@ -12,18 +12,22 @@ the DMGs).
 2. **Sparkle key.** On the first `release.sh`, `generate_keys` creates the EdDSA key in the Keychain. Back it up:
    `app/.build/artifacts/sparkle/Sparkle/bin/generate_keys -x ~/shizumi-sparkle-key.txt`, and keep the file off the Mac.
    Losing this key means installed apps stop accepting updates.
-3. **Publishing login.** `npx wrangler@4 login` (`release.sh --publish` and the site deploy use it).
+3. **GitHub.** `brew install gh && gh auth login` (`release.sh --publish` creates the release with it).
+4. **Update service.** Running at `dl.shizumi.app`, following [its README](../../updates/README.md).
+5. **Site.** `npx wrangler@4 login`, only for the site deploy.
 
 ## Each version
 
-1. Write `app/scripts/release/notes/<version>.html` (Sparkle shows this text) and add the version to
-   `site/public/notas.html`.
-2. `app/scripts/release/release.sh 0.1.0`: builds in release, signs, and makes `app/build/updates/Shizumi-0.1.0.dmg` and
-   the appcast. Open the DMG and test it.
-3. `app/scripts/release/release.sh 0.1.0 --publish`: does the same and sends the DMG, the deltas, `Shizumi.dmg` (the
-   site's Download button) and `appcast.xml` to `dl.shizumi.app`. Installed apps find the new version within a day, or
-   at once through the Shizumi › Check for Updates menu.
-4. Keep `app/build/updates/` between versions: `generate_appcast` uses the old DMGs to make smaller updates.
+1. Write `app/scripts/release/notes/<version>.html` (it becomes the text of the GitHub release, which Sparkle and
+   `dl.shizumi.app/changelog` show) and add the version to `site/public/notas.html`.
+2. `app/scripts/release/release.sh 0.1.0`: builds in release, signs, and makes `app/build/updates/Shizumi-0.1.0.dmg`,
+   the deltas and `app/build/updates/sparkle-0.1.0.json` with the signatures. Open the DMG and test it.
+3. Commit and `git push` what went into the version (the release points at that commit).
+4. `app/scripts/release/release.sh 0.1.0 --publish`: does the same and creates the `v0.1.0` release on GitHub with the
+   DMG, deltas, notes and `sparkle.json`. The service shows it within 10 minutes (at once, with the webhook);
+   `dl.shizumi.app/Shizumi.dmg`, the site's Download button, becomes that version. Installed apps find the new version
+   within a day, or at once through the Shizumi › Check for Updates menu.
+5. Keep `app/build/updates/` between versions: `generate_appcast` uses the old DMGs to make smaller updates.
 
 ## Site
 

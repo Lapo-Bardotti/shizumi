@@ -1,4 +1,4 @@
-# Checks of the repository, the Mac package and the portal, on every push and pull request.
+# Checks of the repository, the Mac package, the portal and the update service, on every push and pull request.
 # Nothing here deploys, publishes or reads a secret.
 name: CI
 
@@ -92,3 +92,25 @@ jobs:
           npm run test:e2e
       - name: Production build
         run: npm run build
+
+  updates:
+    name: Update service
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: updates
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: updates/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test

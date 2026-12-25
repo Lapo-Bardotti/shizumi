@@ -27,6 +27,7 @@ make build
 | The Mac app | [Developing the app](development/app.md) |
 | Texts and translations | [Languages](development/languages.md) |
 | The portal | [portal/README.md](../portal/README.md) |
+| The update service | [updates/README.md](../updates/README.md) |
 
 ## Writing the change
 
@@ -39,6 +40,7 @@ make build
    make check                                    # always
    make lint test snapshots launch-check         # Mac app
    cd portal && npm run typecheck && npm test    # portal
+   cd updates && npm run typecheck && npm test   # update service
    ```
 
    After changing a screen, open the PNGs in `app/build/snapshots` in light and dark, and run `make smoke` with the
