@@ -33,6 +33,9 @@ security unlock-keychain -p "$PASSWORD" "$KEYCHAIN"
 security import "$KEYS/id.p12" -k "$KEYCHAIN" -P "$SIGNING_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null
 # Without this list codesign would open a dialog that nobody can answer.
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$PASSWORD" "$KEYCHAIN" >/dev/null
+# codesign --keychain only finds an identity in a keychain that is also on the search list.
+# shellcheck disable=SC2046
+security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
 rm -f "$KEYS/id.p12" "$KEYS/key.pem" "$KEYS/cert.pem" "$KEYS/cert.cnf"
 { echo "SIGN_KEYCHAIN=$KEYCHAIN"; echo "SPARKLE_KEY_FILE=$SPARKLE_KEY_FILE"; } >> "$GITHUB_ENV"
 echo "Keychain ready."
