@@ -1,33 +1,47 @@
 # Releasing a version of Shizumi
 
-Everything runs on the Mac, from the root of the repository. The `shizumi.app` site is static files (the `site/`
-folder). The disk images live in the GitHub releases, and `dl.shizumi.app` is the [update service](../../updates/), which
-reads the releases and serves the Sparkle appcast, the downloads and the changelog.
+A version is built, signed and packed by the [Release workflow](../../.github/workflows/release.yml) on GitHub, which
+leaves a draft release to test and publish. The same script also runs on a Mac. The disk images live in the GitHub
+releases, and `dl.shizumi.app` is the [update service](../../updates/), which reads the releases and serves the Sparkle
+appcast, the downloads and the changelog. The `shizumi.app` site is static files (the `site/` folder).
 
 ## Once only
 
-1. **Signing identity.** `app/scripts/release/signing-identity.sh` creates "Shizumi Release" in the Keychain. Back it up
-   (Keychain Access › My Certificates › Export). Without it the next versions change signature and macOS stops seeing
-   the app as the same one (container data and Keychain items).
-2. **Sparkle key.** On the first `release.sh`, `generate_keys` creates the EdDSA key in the Keychain. Back it up:
-   `app/.build/artifacts/sparkle/Sparkle/bin/generate_keys -x ~/shizumi-sparkle-key.txt`, and keep the file off the Mac.
-   Losing this key means installed apps stop accepting updates.
-3. **GitHub.** `brew install gh && gh auth login` (`release.sh --publish` creates the release with it).
-4. **Update service.** Running at `dl.shizumi.app`, following [its README](../../updates/README.md).
-5. **Site.** `npx wrangler@4 login`, only for the site deploy.
+1. **Keys.** `app/scripts/release/keys.sh create` makes the "Shizumi Release" signing identity and the Sparkle key in the
+   Keychain, and a backup of both in `~/Shizumi-keys`. Keep a copy of that folder and its password away from the Mac.
+   Without the identity, macOS stops seeing the next versions as the same app (container data and Keychain items);
+   without the Sparkle key, installed apps stop accepting updates.
+2. **Secrets.** With the repository public and `gh auth login` done, `app/scripts/release/keys.sh upload` creates the
+   `release` environment and stores the backup in it. The environment accepts only the `main` branch, and each run waits
+   for approval. Pull requests, forks included, never reach it.
+
+   | Secret | What it holds |
+   | --- | --- |
+   | `SIGNING_CERTIFICATE` | The signing identity, a `.p12` file in base64 |
+   | `SIGNING_CERTIFICATE_PASSWORD` | The password of that file |
+   | `SPARKLE_PRIVATE_KEY` | The Sparkle private key |
+
+3. **Update service.** Running at `dl.shizumi.app`, following [its README](../../updates/README.md).
+4. **Site.** `npx wrangler@4 login`, only for the site deploy.
 
 ## Each version
 
 1. Write `app/scripts/release/notes/<version>.html` (it becomes the text of the GitHub release, which Sparkle and
-   `dl.shizumi.app/changelog` show) and add the version to `site/public/notas.html`.
-2. `app/scripts/release/release.sh 0.1.0`: builds in release, signs, and makes `app/build/updates/Shizumi-0.1.0.dmg`,
-   the deltas and `app/build/updates/sparkle-0.1.0.json` with the signatures. Open the DMG and test it.
-3. Commit and `git push` what went into the version (the release points at that commit).
-4. `app/scripts/release/release.sh 0.1.0 --publish`: does the same and creates the `v0.1.0` release on GitHub with the
-   DMG, deltas, notes and `sparkle.json`. The service shows it within 10 minutes (at once, with the webhook);
-   `dl.shizumi.app/Shizumi.dmg`, the site's Download button, becomes that version. Installed apps find the new version
-   within a day, or at once through the Shizumi › Check for Updates menu.
-5. Keep `app/build/updates/` between versions: `generate_appcast` uses the old DMGs to make smaller updates.
+   `dl.shizumi.app/changelog` show), add the version to `site/public/notas.html`, and merge both into `main`.
+2. In Actions › Release › Run workflow, type the version. With "rehearsal" on, every step runs with throwaway keys and
+   nothing is created. Turn it off for the real one, and approve the run.
+3. Download the DMG from the draft in [Releases](https://github.com/Lapo-Bardotti/shizumi/releases), install it and test it.
+4. Press Publish on the draft. The update service ignores drafts and shows a published version within 10 minutes (at once,
+   with the webhook); `dl.shizumi.app/Shizumi.dmg`, the site's Download button, becomes that version. Installed apps find
+   it within a day, or at once through the Shizumi › Check for Updates menu.
+
+The workflow downloads the last three versions to make small updates (deltas) from them.
+
+## On a Mac
+
+`app/scripts/release/release.sh 0.1.0` builds, signs and leaves `Shizumi-0.1.0.dmg`, the deltas and the manifest with the
+signatures in `app/build/updates/`. With `--draft` it also creates the draft release, and with `--publish` it publishes at
+once. The commit has to be on GitHub already. Keep `app/build/updates/` between versions: the deltas come from the old DMGs.
 
 ## Site
 

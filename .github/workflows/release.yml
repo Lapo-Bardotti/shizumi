@@ -1,0 +1,73 @@
+# Builds, signs and packs a version of the app, and leaves it as a draft release. Nothing reaches installed apps until
+# someone tests the draft and presses Publish. Started by hand only, from the main branch.
+# The keys are secrets of the "release" environment (docs/development/releasing.md), out of reach of pull requests.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build, such as 0.1.0. Its notes must be in app/scripts/release/notes.
+        required: true
+        type: string
+      rehearsal:
+        description: Try every step with throwaway keys, without creating a release
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: ${{ inputs.rehearsal && 'Rehearsal' || 'Draft release' }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: ${{ inputs.rehearsal && 'rehearsal' || 'release' }}
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      REHEARSAL: ${{ inputs.rehearsal }}
+    steps:
+      # The whole history: the build number is the count of commits.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build
+        run: swift build -c release --package-path app
+      - name: Fast tests
+        run: make test ARGS="--skip LoadTests"
+      # generate_appcast makes the small updates (deltas) from these.
+      - name: Previous versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app/build/updates
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 3 --json tagName -q '.[].tagName' |
+            while read -r tag; do
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'Shizumi-*.dmg' --dir app/build/updates
+            done
+      - name: Keys
+        env:
+          SIGNING_CERTIFICATE: ${{ !inputs.rehearsal && secrets.SIGNING_CERTIFICATE || '' }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ !inputs.rehearsal && secrets.SIGNING_CERTIFICATE_PASSWORD || '' }}
+          SPARKLE_PRIVATE_KEY: ${{ !inputs.rehearsal && secrets.SPARKLE_PRIVATE_KEY || '' }}
+        run: app/scripts/release/ci-keychain.sh
+      - name: Sign, pack and create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          option=--draft
+          if [[ $REHEARSAL == true ]]; then option=; fi
+          app/scripts/release/release.sh "$VERSION" $option
+      - name: Remove the keys
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/keys/release.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/keys"

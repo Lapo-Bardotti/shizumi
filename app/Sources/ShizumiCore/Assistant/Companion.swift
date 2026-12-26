@@ -140,8 +140,9 @@ public enum CompanionEngine {
         var result: [Nudge] = []
         func name(_ task: TaskItem) -> String { "#\(task.number) \(task.title)" }
         func short(_ day: Day) -> String {
-            // Without the abbreviation's full stop, so the date can sit inside a sentence.
-            day.date(in: calendar).formatted(.dateTime.day().month(.abbreviated).locale(.current))
+            // In the language of the sentence around it, and without the abbreviation's full stop.
+            let locale = Locale(identifier: AppLanguage.current.rawValue)
+            return day.date(in: calendar).formatted(.dateTime.day().month(.abbreviated).locale(locale))
                 .replacingOccurrences(of: ".", with: "")
         }
 
