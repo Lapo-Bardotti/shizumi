@@ -43,6 +43,20 @@ The workflow downloads the last three versions to make small updates (deltas) fr
 signatures in `app/build/updates/`. With `--draft` it also creates the draft release, and with `--publish` it publishes at
 once. The commit has to be on GitHub already. Keep `app/build/updates/` between versions: the deltas come from the old DMGs.
 
+## The disk image window
+
+`app/scripts/release/dmg/` has the picture (`window.tiff`, 1x and 2x), the layout (`settings.py`) and the Finder file made
+from it (`layout.DS_Store`), which `release.sh` copies. After changing `settings.py`, or the name of the volume, the app or
+the Applications link, make that file again from a built app,
+with no other Shizumi disk image open (Finder would record its path):
+
+```sh
+cd app/scripts/release/dmg && mkdir -p /tmp/window
+uvx dmgbuild@2.0.0 -s settings.py -D folder="$PWD" -D app="$PWD/../../../build/Shizumi.app" Shizumi /tmp/layout.dmg
+hdiutil attach -nobrowse -mountpoint /tmp/window /tmp/layout.dmg
+cp /tmp/window/.DS_Store layout.DS_Store && hdiutil detach /tmp/window
+```
+
 ## Site
 
 `cd site && npx wrangler@4 deploy`. To preview: `npx wrangler@4 dev` and open `http://localhost:8787`

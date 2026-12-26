@@ -65,6 +65,8 @@ mkdir -p "$OUT"
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
 ditto "$APP" "$STAGE/Shizumi.app"
 ln -s /Applications "$STAGE/Aplicativos"
+cp scripts/release/dmg/window.tiff "$STAGE/.background.tiff"
+cp scripts/release/dmg/layout.DS_Store "$STAGE/.DS_Store"   # tied to the volume name and the file names above
 rm -f "$DMG"
 hdiutil create -volname "Shizumi" -srcfolder "$STAGE" -fs HFS+ -format ULFO -ov "$DMG" >/dev/null
 sign $TS "$DMG"
