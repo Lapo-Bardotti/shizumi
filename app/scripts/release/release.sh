@@ -51,14 +51,28 @@ echo "== Signing with \"$SIGN_IDENTITY\""
 sign() { codesign -f -s "$SIGN_IDENTITY" ${SIGN_KEYCHAIN:+--keychain "$SIGN_KEYCHAIN"} "$@"; }
 # Inside out, never --deep: Sparkle's helpers keep their own entitlements (sparkle-project.org/documentation/sandboxing).
 SP="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
-TS="--timestamp=none"; [[ $SIGN_IDENTITY == Developer\ ID* ]] && TS="--timestamp"
+TS="--timestamp"; ENTITLEMENTS="$ROOT/scripts/bundle/Shizumi.entitlements"
+if [[ $SIGN_IDENTITY != Developer\ ID* ]]; then
+  TS="--timestamp=none"
+  # A self-signed certificate has no Team ID, and without one the hardened runtime refuses to load Sparkle.
+  ENTITLEMENTS="$ROOT/build/release.entitlements"
+  cp scripts/bundle/Shizumi.entitlements "$ENTITLEMENTS"
+  /usr/libexec/PlistBuddy -c "Add :com.apple.security.cs.disable-library-validation bool true" "$ENTITLEMENTS"
+fi
 sign -o runtime $TS "$SP/XPCServices/Installer.xpc"
 sign -o runtime $TS --preserve-metadata=entitlements "$SP/XPCServices/Downloader.xpc"
 sign -o runtime $TS "$SP/Autoupdate"
 sign -o runtime $TS "$SP/Updater.app"
 sign -o runtime $TS "$APP/Contents/Frameworks/Sparkle.framework"
-sign -o runtime $TS --entitlements scripts/bundle/Shizumi.entitlements "$APP"
+sign -o runtime $TS --entitlements "$ENTITLEMENTS" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
+
+echo "== Opening the signed app"
+# A valid signature does not prove that the app starts. The "launchcheck" profile keeps real data out of it.
+"$APP/Contents/MacOS/Shizumi" -profile launchcheck & APP_PID=$!
+sleep 8
+kill -0 "$APP_PID" 2>/dev/null || { echo "The signed app quit at launch."; exit 1; }
+kill "$APP_PID"; wait "$APP_PID" 2>/dev/null || true
 
 echo "== DMG"
 mkdir -p "$OUT"
