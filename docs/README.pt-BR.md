@@ -7,6 +7,7 @@
 <p align="center">Um jeito mais quieto de cuidar do seu dia: tarefas, cronograma, projetos e dinheiro num só app para Mac.</p>
 
 <p align="center">
+  <a href="#baixar"><b>Baixar</b></a> ·
   <a href="https://shizumi.app">Site</a> ·
   <a href="README.md">Documentação</a> ·
   <a href="CONTRIBUTING.md">Contribuir</a> ·
@@ -16,6 +17,32 @@
 ![Início: a saudação, o foco de hoje, o cronograma e a caixa de entrada](../site/public/img/pt/tela-inicio.webp)
 
 A documentação do projeto é em inglês. Esta página resume o README principal.
+
+## Baixar
+
+Grátis, para macOS 26 ou mais novo em Apple Silicon. Depois disso, o Shizumi se atualiza sozinho.
+
+**Terminal** (recomendado: o macOS abre o app sem o aviso da primeira vez)
+
+```sh
+curl -fL -o ~/Downloads/Shizumi.dmg "$(curl -fsSL https://api.github.com/repos/Lapo-Bardotti/shizumi/releases/latest | grep -o 'https://[^"]*\.dmg')" && open ~/Downloads/Shizumi.dmg
+```
+
+Depois, arraste o Shizumi para a pasta Aplicativos.
+
+**Navegador**: pegue o `.dmg` na [versão mais recente](https://github.com/Lapo-Bardotti/shizumi/releases/latest).
+
+<details>
+<summary>O macOS diz que o Shizumi não foi aberto?</summary>
+
+O Shizumi é assinado, mas não é notarizado pela Apple. Por isso o macOS barra as cópias que vêm do
+navegador. Pode barrar duas vezes: primeiro o `.dmg`, depois o app.
+
+1. Clique em **OK**, não em **Mover para o Lixo**.
+2. Abra **Ajustes do Sistema › Privacidade e Segurança**, desça até **Segurança** e clique em **Abrir Mesmo Assim**.
+3. Confirme com a senha ou o Touch ID. Se nada abrir, abra de novo.
+
+</details>
 
 ## Funções
 

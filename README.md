@@ -7,6 +7,7 @@
 <p align="center">A quieter way to run your day: tasks, schedule, projects and money in one Mac app.</p>
 
 <p align="center">
+  <a href="#download"><b>Download</b></a> ·
   <a href="https://shizumi.app">Website</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/CONTRIBUTING.md">Contributing</a> ·
@@ -14,6 +15,32 @@
 </p>
 
 ![Home: a greeting, today's focus, the schedule and the inbox](site/public/img/en/tela-inicio.webp)
+
+## Download
+
+Free, for macOS 26 or later on Apple Silicon. Shizumi updates itself after that.
+
+**Terminal** (recommended: macOS opens the app without a first-launch warning)
+
+```sh
+curl -fL -o ~/Downloads/Shizumi.dmg "$(curl -fsSL https://api.github.com/repos/Lapo-Bardotti/shizumi/releases/latest | grep -o 'https://[^"]*\.dmg')" && open ~/Downloads/Shizumi.dmg
+```
+
+Then drag Shizumi to the Applications folder (*Aplicativos* in the window).
+
+**Browser**: get the `.dmg` from the [latest release](https://github.com/Lapo-Bardotti/shizumi/releases/latest).
+
+<details>
+<summary>macOS says that Shizumi could not be opened?</summary>
+
+Shizumi is signed, but not notarized by Apple, so macOS stops copies that come from a browser. It can stop twice:
+first the `.dmg`, then the app.
+
+1. Click **Done**, not **Move to Trash**.
+2. Open **System Settings › Privacy & Security**, scroll to **Security** and click **Open Anyway**.
+3. Confirm with your password or Touch ID. If nothing opens, open it again.
+
+</details>
 
 ## Features
 
