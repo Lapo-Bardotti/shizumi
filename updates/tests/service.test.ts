@@ -165,3 +165,14 @@ test("configuration refuses missing values", () => {
   assert.throws(() => loadConfig({}), /GITHUB_REPOSITORY is required/);
   assert.throws(() => loadConfig({ GITHUB_REPOSITORY: "acme/app", GITHUB_TOKEN: "x", PUBLIC_URL: "ftp://x" }), /PUBLIC_URL/);
 });
+
+test("without a token, GitHub is read with no Authorization header", async () => {
+  const config = loadConfig({ GITHUB_REPOSITORY: "acme/app", PUBLIC_URL: "https://dl.example.test" });
+  const sent: (string | null)[] = [];
+  const github = new GitHub(config, (async (_input: unknown, init?: RequestInit) => {
+    sent.push(new Headers(init?.headers).get("authorization"));
+    return Response.json([]);
+  }) as typeof fetch);
+  await github.releases();
+  assert.deepEqual(sent, [null]);
+});

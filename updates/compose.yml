@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     environment:
       GITHUB_REPOSITORY: ${GITHUB_REPOSITORY}
-      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       PUBLIC_URL: ${PUBLIC_URL}
       SITE_URL: ${SITE_URL:-}
       APP_NAME: ${APP_NAME:-Shizumi}

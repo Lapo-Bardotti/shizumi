@@ -2,7 +2,7 @@
 
 export interface Config {
   repository: string; // owner/name
-  token: string;
+  token: string; // empty for a public repository
   publicUrl: string; // no trailing slash
   appName: string;
   siteUrl: string;
@@ -40,7 +40,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const config: Config = {
     repository,
-    token: required("GITHUB_TOKEN"),
+    token: env.GITHUB_TOKEN?.trim() ?? "",
     publicUrl,
     appName: env.APP_NAME?.trim() || "Shizumi",
     siteUrl: (env.SITE_URL?.trim() || publicUrl).replace(/\/+$/, ""),

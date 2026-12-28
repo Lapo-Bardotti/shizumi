@@ -40,7 +40,9 @@ volume (`catalog.json` and `assets/`) is a cache and comes back from GitHub on i
 
 ## Run
 
-1. Create a fine-grained GitHub token for this repository only, with **Contents: read-only**.
+1. A public repository needs no GitHub token, but GitHub then allows 60 requests an hour, and each refresh makes one plus
+   one per release: raise `REFRESH_MINUTES` as releases add up, or create a fine-grained token for this repository only,
+   with **Contents: read-only**.
 2. Set the variables of `.env.example` in the environment where compose runs. To generate the secrets:
    `openssl rand -hex 32`.
 3. `docker compose -f updates/compose.yml up -d --build`. The service listens on port 3000 and publishes no port: the

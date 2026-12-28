@@ -70,7 +70,7 @@ export class GitHub {
   #headers(accept = "application/vnd.github+json"): Record<string, string> {
     return {
       Accept: accept,
-      Authorization: `Bearer ${this.#config.token}`,
+      ...(this.#config.token && { Authorization: `Bearer ${this.#config.token}` }),
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": `${this.#config.appName}-updates`,
     };
