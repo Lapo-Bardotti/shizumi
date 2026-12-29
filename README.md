@@ -1,10 +1,8 @@
-<p align="center">
-  <img src="site/public/img/apple-touch-icon.png" width="112" alt="">
-</p>
+<h1 align="center">
+  <img src="site/public/img/en/banner.webp" alt="Shizumi: a quieter way to run your day. Tasks, schedule, projects and money in one Mac app.">
+</h1>
 
-<h1 align="center">Shizumi</h1>
-
-<p align="center">A quieter way to run your day: tasks, schedule, projects and money in one Mac app.</p>
+<p align="center">Shizumi shows what matters today and keeps the rest within reach.<br>Free, open source, and your data stays on your Mac.</p>
 
 <p align="center">
   <a href="#download"><b>Download</b></a> ·
