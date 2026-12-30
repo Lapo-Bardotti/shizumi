@@ -9,6 +9,7 @@ $(APP_TARGETS):
 # Files and texts that must not be in a public repository (docs/guidelines/repository.md).
 check:
 	python3 scripts/check-repository.py
+	python3 scripts/check-repository-test.py
 
 # Runs the check before every commit. Once per clone.
 hooks:

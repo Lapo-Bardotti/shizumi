@@ -5,6 +5,7 @@
     scripts/check-repository.py --staged           only what the next commit changes, as it is staged
     scripts/check-repository.py --message FILE     one commit message
     scripts/check-repository.py --commits RANGE    all files, plus the messages of those commits
+    scripts/check-repository.py --pull-request RANGE    the pull request in $TITLE and $BODY, with those commits
 
 Words of your own go one per line in .git/private-words, which never leaves the machine.
 """
@@ -83,6 +84,15 @@ EMAIL = re.compile(r"(?<![\w.+@-])[A-Za-z0-9][\w.+-]*@((?:[A-Za-z0-9-]+\.)+[A-Za
 EMAIL_ALLOWED = re.compile(
     r"(^|\.)(example\.(com|org|net)|exemplo\.(com|com\.br)|example|test|invalid|local|noreply\.github\.com|shizumi\.app|api\.github\.com)$", re.I)
 
+# Conventional Commits, as docs/guidelines/repository.md asks.
+SUBJECT = re.compile(r"(?P<type>feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert)(\((?P<scope>[a-z0-9-]+)\))?!?: \S.*")
+SUBJECT_LENGTH = 72
+# Git writes these itself.
+AUTOMATIC = re.compile(r"(Merge |Revert \"|(fixup|squash|amend)! )")
+# The history up to this commit is older than the rules on the shape of a message.
+SHAPED_SINCE = "db61849d5ee9140e5137a4a9fdb0144e84aa0aee"
+SECTIONS = ("What changes", "Why", "How it was checked", "Checklist")
+
 COMMENT = {
     "slash": re.compile(r"(?:^|\s)//+(.*)|/\*(.*)|^\s*\*(.*)"),
     "hash": re.compile(r"(?:^|\s)#(.*)"),
@@ -152,6 +162,43 @@ def check_text(path, text, words, is_message=False):
             yield number, "a word from .git/private-words"
 
 
+def check_subject(subject):
+    # GitHub adds the number of the pull request when it squashes.
+    subject = re.sub(r" \(#\d+\)$", "", subject)
+    if not SUBJECT.fullmatch(subject):
+        yield "not a Conventional Commits subject, like \"fix(portal): keep the session after a restart\""
+    if len(subject) > SUBJECT_LENGTH:
+        yield f"a subject longer than {SUBJECT_LENGTH} characters"
+
+
+def check_shape(message):
+    subject, _, body = message.strip().partition("\n")
+    if AUTOMATIC.match(subject):
+        return
+    yield from check_subject(subject)
+    if body and not body.startswith("\n"):
+        yield "no blank line after the subject"
+    if re.match(r"(feat|fix)\b", subject) and not body.strip():
+        yield "a feat or fix with no body: say what changed and the effect it has"
+
+
+def check_pull_request(title, body, subjects):
+    for what in check_subject(title):
+        yield f"title: {what}"
+    # The hints of the template do not count as an answer.
+    written = re.sub(r"<!--.*?-->", "", body.replace("\r\n", "\n"), flags=re.S)
+    sections = dict(re.findall(r"^## (.+?)[ \t]*\n(.*?)(?=^## |\Z)", written + "\n", re.S | re.M))
+    for name in SECTIONS:
+        if not sections.get(name, "").strip():
+            yield f"description: \"## {name}\" is missing or empty"
+    match = SUBJECT.fullmatch(title)
+    scope = match and match["scope"]
+    for subject in subjects:
+        other = SUBJECT.fullmatch(subject)
+        if scope and other and other["type"] in ("feat", "fix") and other["scope"] not in (None, scope):
+            yield f"\"{subject}\" is another subject: move it to its own pull request"
+
+
 def files(staged):
     if staged:
         names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
@@ -168,6 +215,13 @@ def main(arguments):
         lines = open(arguments[1], encoding="utf8").read().split("# ------------------------ >8")[0].splitlines()
         text = "\n".join("" if line.startswith("#") else line for line in lines)
         problems += [f"commit message:{n}: {what}" for n, what in check_text("message", text, words, True)]
+        problems += [f"commit message: {what}" for what in check_shape(text)]
+    elif arguments[:1] == ["--pull-request"]:
+        title, body = os.environ["TITLE"], os.environ["BODY"]
+        subjects = git("log", "--no-merges", "--format=%s", arguments[1]).decode("utf8", "replace").splitlines()
+        problems += [f"pull request title: {what}" for _, what in check_text("message", title, words, True)]
+        problems += [f"pull request description:{n}: {what}" for n, what in check_text("message", body, words, True)]
+        problems += [f"pull request {what}" for what in check_pull_request(title, body, subjects)]
     else:
         for path in files("--staged" in arguments):
             problems += [f"{path}: {what}" for what in check_path(path)]
@@ -182,9 +236,12 @@ def main(arguments):
             problems += [f"{path}:{number}: {what}" for number, what in found]
         if "--commits" in arguments:
             revisions = arguments[arguments.index("--commits") + 1]
+            shaped = set(git("rev-list", "--no-merges", revisions, f"^{SHAPED_SINCE}").decode().split())
             for commit in git("rev-list", "--no-merges", revisions).decode().split():
                 message = git("show", "-s", "--format=%B", commit).decode("utf8", "replace")
                 problems += [f"commit {commit[:9]}:{n}: {what}" for n, what in check_text("message", message, words, True)]
+                if commit in shaped:
+                    problems += [f"commit {commit[:9]}: {what}" for what in check_shape(message)]
     for problem in problems:
         print(problem)
     if problems:
