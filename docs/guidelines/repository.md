@@ -29,10 +29,14 @@ story.
 - office, design and diagram files, and file or folder names used for product documents;
 - comments and documentation that talk about plans, decisions or requirements;
 - emails, home folder paths and links to private sessions;
-- commit messages with any of these, or with co-author and session lines.
+- commit messages with any of these, or with co-author and session lines;
+- commit subjects outside Conventional Commits or longer than 72 characters, and a `feat` or `fix` with no body;
+- pull requests with any of these in the title or the description, with a section of the template missing or empty, or
+  with a `feat` or `fix` commit of another scope than the title.
 
-`make hooks` makes Git run it before each commit. CI runs it on every push and pull request. To also block words of
-your own that must not be published, write them one per line in `.git/private-words`, which Git never uploads.
+`make hooks` makes Git run it before each commit. CI runs it on every push and pull request, and again when the title or
+the description of a pull request is edited. To also block words of your own that must not be published, write them one
+per line in `.git/private-words`, which Git never uploads.
 
 When the check is wrong, reword the text. Change the script only when the rule itself is wrong, and say so in the pull
 request.
@@ -58,4 +62,6 @@ The README of a service stays in its folder. Name files for their subject, in En
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat(schedule): …`, `fix(portal): …`, `docs: …`.
 - The message says what changed and the effect it has, in plain prose. No `Co-Authored-By`, session or "Requested by"
   lines.
+- The pull request fills in every section of the template. Its title and description become the commit on `main`, so
+  they follow the same rules. A change that crosses modules has no scope in its title.
 - Author commits with your GitHub `noreply` address.

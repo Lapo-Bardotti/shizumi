@@ -24,6 +24,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Tests of the check
+        run: python3 scripts/check-repository-test.py
       - name: No product documents, plans, personal data or session lines
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

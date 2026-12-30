@@ -2,6 +2,10 @@
 
 <!-- What is different for the person using it, or for whoever maintains it. -->
 
+## Why
+
+<!-- The problem it solves or the effect it has. No plans and no product history. -->
+
 ## How it was checked
 
 <!-- Commands you ran and what they said. For a screen: light and dark images, with invented data. -->
